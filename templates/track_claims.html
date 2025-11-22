@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Track Claims</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #f5f7fa;
+            padding: 20px;
+        }
+
+        .header {
+            background: #fff;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .header h1 {
+            font-size: 24px;
+            color: #333;
+        }
+
+        .header a {
+            color: #667eea;
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        .claims {
+            background: #fff;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th {
+            background: #f9fafb;
+            padding: 15px;
+            text-align: left;
+            font-weight: 600;
+            color: #333;
+            border-bottom: 2px solid #e5e7eb;
+            font-size: 14px;
+        }
+
+        td {
+            padding: 15px;
+            border-bottom: 1px solid #e5e7eb;
+            font-size: 14px;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .status-submitted {
+            background: #dbeafe;
+            color: #1e40af;
+        }
+
+        .status-approved {
+            background: #d1fae5;
+            color: #065f46;
+        }
+
+        .status-denied {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .status-review {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        tr:hover {
+            background: #f9fafb;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="header">
+        <h1>📊 Track Insurance Claims</h1>
+        <a href="/">← Submit New Claim</a>
+    </div>
+
+    <div class="claims">
+        <table>
+            <thead>
+                <tr>
+                    <th>Claim ID</th>
+                    <th>Patient</th>
+                    <th>Service</th>
+                    <th>Billed Amount</th>
+                    <th>Status</th>
+                    <th>Submission Date</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% if claims %}
+                {% for claim in claims %}
+                <tr>
+                    <td><strong>{{ claim.claim_id }}</strong></td>
+                    <td>{{ claim.patient_name }}</td>
+                    <td>{{ claim.service_description }}<br>
+                        <small>{{ claim.diagnosis_code }} / {{ claim.procedure_code }}</small>
+                    </td>
+                    <td>${{ "%.2f"|format(claim.billed_amount) }}</td>
+                    <td>
+                        <span class="badge status-{{ claim.status.lower().replace(' ', '-') }}">
+                            {{ claim.status }}
+                        </span>
+                        {% if claim.denial_reason %}
+                        <br><small style="color:#ef4444;">{{ claim.denial_reason }}</small>
+                        {% endif %}
+                    </td>
+                    <td>{{ claim.submission_date[:10] if claim.submission_date else 'N/A' }}</td>
+                </tr>
+                {% endfor %}
+                {% else %}
+                <tr>
+                    <td colspan="6" style="text-align:center; padding:40px; color:#999;">
+                        No claims found. <a href="/" style="color:#667eea;">Submit your first claim</a>
+                    </td>
+                </tr>
+                {% endif %}
+            </tbody>
+        </table>
+    </div>
+</body>
+
+</html>

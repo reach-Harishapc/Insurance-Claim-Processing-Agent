@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Submit Insurance Claim</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            color: #fff;
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            font-size: 32px;
+            margin-bottom: 10px;
+        }
+
+        .header a {
+            color: #fff;
+            text-decoration: none;
+            opacity: 0.9;
+            margin-left: 20px;
+            font-weight: 600;
+        }
+
+        .card {
+            background: #fff;
+            border-radius: 12px;
+            padding: 30px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+            margin-bottom: 20px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-size: 14px;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        .btn {
+            padding: 12px 24px;
+            background: #667eea;
+            color: #fff;
+            border: none;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            width: 100%;
+        }
+
+        .btn:hover {
+            background: #5568d3;
+        }
+
+        .btn-secondary {
+            background: #6c757d;
+            margin-top: 10px;
+        }
+
+        .result {
+            display: none;
+            margin-top: 20px;
+            padding: 20px;
+            background: #f9fafb;
+            border-radius: 8px;
+        }
+
+        .eligibility-box {
+            display: none;
+            margin-top: 15px;
+            padding: 15px;
+            border-radius: 8px;
+        }
+
+        .eligible {
+            background: #d1fae5;
+            border: 2px solid #10b981;
+        }
+
+        .not-eligible {
+            background: #fee2e2;
+            border: 2px solid #ef4444;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📋 Submit Insurance Claim</h1>
+            <p>File your medical insurance claim</p>
+            <a href="/track">Track Claims →</a>
+        </div>
+
+        <div class="card">
+            <h2 style="margin-bottom:20px;">Claim Information</h2>
+
+            <div class="form-group">
+                <label>Patient Name</label>
+                <input type="text" id="patientName" value="John Doe">
+            </div>
+
+            <div class="form-grid">
+                <div class="form-group">
+                    <label>Insurance Plan</label>
+                    <select id="insurancePlan">
+                        <option value="PPO Gold">PPO Gold</option>
+                        <option value="HMO Basic">HMO Basic</option>
+                        <option value="Medicare Part B">Medicare Part B</option>
+                        <option value="Medicaid">Medicaid</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label>Service Type</label>
+                    <select id="serviceType">
+                        <option value="Office Visit">Office Visit</option>
+                        <option value="Lab Tests">Lab Tests</option>
+                        <option value="Imaging">Imaging</option>
+                        <option value="Surgery">Surgery</option>
+                        <option value="Emergency">Emergency</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label>Service Description</label>
+                <textarea id="serviceDescription" rows="2">Office visit for annual checkup</textarea>
+            </div>
+
+            <div class="form-grid">
+                <div class="form-group">
+                    <label>Diagnosis Code (ICD-10)</label>
+                    <input type="text" id="diagnosisCode" value="J06.9" placeholder="e.g., J06.9">
+                </div>
+
+                <div class="form-group">
+                    <label>Procedure Code (CPT)</label>
+                    <input type="text" id="procedureCode" value="99213" placeholder="e.g., 99213">
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label>Billed Amount ($)</label>
+                <input type="number" id="billedAmount" value="150" step="0.01">
+            </div>
+
+            <button class="btn" onclick="checkEligibility()">Check Eligibility First</button>
+            <button class="btn btn-secondary" onclick="submitClaim()">Submit Claim</button>
+
+            <div id="eligibilityResult" class="eligibility-box"></div>
+            <div id="result" class="result"></div>
+        </div>
+    </div>
+
+    <script>
+        async function checkEligibility() {
+            const plan = document.getElementById('insurancePlan').value;
+            const serviceType = document.getElementById('serviceType').value;
+            const amount = document.getElementById('billedAmount').value;
+
+            try {
+                const response = await fetch('/api/check_eligibility', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        insurance_plan: plan,
+                        service_type: serviceType,
+                        billed_amount: amount
+                    })
+                });
+
+                const data = await response.json();
+                const resultDiv = document.getElementById('eligibilityResult');
+
+                if (data.eligible) {
+                    resultDiv.className = 'eligibility-box eligible';
+                    resultDiv.innerHTML = `
+                <strong>✅ Service is Covered</strong><br>
+                Coverage: ${data.coverage_percentage}%<br>
+                ${data.patient_responsibility ? `Your Cost: $${data.patient_responsibility.toFixed(2)}<br>` : ''}
+                ${data.copay ? `Copay: $${data.copay}<br>` : ''}
+                ${data.requires_referral ? '⚠️ Referral Required' : ''}
+            `;
+                } else {
+                    resultDiv.className = 'eligibility-box not-eligible';
+                    resultDiv.innerHTML = `<strong>❌ Not Covered</strong><br>${data.message}`;
+                }
+
+                resultDiv.style.display = 'block';
+            } catch (error) {
+                alert('Error checking eligibility');
+            }
+        }
+
+        async function submitClaim() {
+            const data = {
+                patient_name: document.getElementById('patientName').value,
+                insurance_plan: document.getElementById('insurancePlan').value,
+                service_description: document.getElementById('serviceDescription').value,
+                diagnosis_code: document.getElementById('diagnosisCode').value,
+                procedure_code: document.getElementById('procedureCode').value,
+                billed_amount: document.getElementById('billedAmount').value
+            };
+
+            try {
+                const response = await fetch('/api/submit_claim', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(data)
+                });
+
+                const result = await response.json();
+                const resultDiv = document.getElementById('result');
+
+                if (result.success) {
+                    resultDiv.innerHTML = `
+                <strong>✅ Claim Submitted Successfully!</strong><br>
+                Claim ID: ${result.claim_id}<br>
+                Status: ${result.result.status}<br>
+                Estimated Completion: ${result.result.estimated_completion}<br>
+                <br>
+                <a href="/track" style="color:#667eea; font-weight:600;">Track Your Claim →</a>
+            `;
+                } else {
+                    resultDiv.innerHTML = `<strong>❌ Error:</strong> ${result.error}`;
+                }
+
+                resultDiv.style.display = 'block';
+            } catch (error) {
+                alert('Error submitting claim');
+            }
+        }
+    </script>
+</body>
+
+</html>
