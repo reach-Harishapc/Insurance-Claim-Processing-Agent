@@ -1,6 +1,7 @@
 # Healthcare Insurance Claim Processing Agent
 
 ## Problem Statement
+
 **Insurance Claim Processing**
 
 Medical insurance claims are complex, time-consuming, and often result in denials due to errors or missing information. Patients struggle to understand coverage, track claim status, and estimate out-of-pocket costs.
